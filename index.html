@@ -56,7 +56,9 @@ details.card{padding:0}
 summary{list-style:none;padding:18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px}
 summary::-webkit-details-marker{display:none}
 summary .arr{transition:transform .2s;color:#8b93a7}
-details[open] summary .arr{transform:rotate(180deg)}
+details[open]>summary .arr{transform:rotate(180deg)}
+html,button,summary{-webkit-tap-highlight-color:transparent}
+summary:focus:not(:focus-visible){outline:none}
 .yr{padding:0 18px 18px}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .years button{background:#222837;color:#c9cede;border:0;border-radius:20px;padding:0 14px;min-height:36px;font-size:13px}
@@ -78,7 +80,10 @@ details[open] summary .arr{transform:rotate(180deg)}
 .m.cur{color:#3ddc97}
 .m.empty{color:#5d6578}
 .hint{font-size:12px;color:#8b93a7;margin-top:10px}
-.bk{margin-top:16px;border-top:1px solid #222837;padding-top:14px}
+.bk{margin-top:14px}
+.bk>summary{padding:0;min-height:36px;justify-content:center;font-size:12px;color:#4a5163;gap:6px}
+.bk[open]>summary{color:#8b93a7}
+.bk>summary .arr{width:10px;height:10px}
 .bk .btns{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
 .bk textarea{width:100%;margin-top:10px;background:#0e1116;color:#e8eaf0;border:1px solid #2c3343;border-radius:12px;padding:10px;font-size:16px;min-height:80px;display:none}
 .bk textarea.on{display:block}
@@ -125,7 +130,7 @@ details[open] summary .arr{transform:rotate(180deg)}
 </div>
 
 <details class="card" id="jb">
-  <summary><span class="label" style="font-size:13px">Jahresbilanz</span><span class="arr">▾</span></summary>
+  <summary><span class="label" style="font-size:13px">Jahresbilanz</span><svg class="arr" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   <div class="yr">
     <div class="years" id="years"></div>
     <div class="tot">
@@ -136,16 +141,16 @@ details[open] summary .arr{transform:rotate(180deg)}
     <div class="mode" id="mode" role="group" aria-label="Anzeige"><button data-m="b">Brutto</button><button data-m="n">Netto</button></div>
     <div id="months"></div>
     <div class="hint">Tippe auf einen Monat, um ihn oben anzuzeigen oder nachträglich zu korrigieren.</div>
-    <div class="bk">
-      <div class="label">Backup</div>
+    <details class="bk">
+      <summary><span>Daten sichern</span><svg class="arr" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
       <div class="btns"><button id="bkc">Daten kopieren</button><button id="bki">Daten einfügen</button></div>
       <textarea id="bkt" aria-label="Backup-Code einfügen" placeholder="Backup-Code hier einfügen und nochmal auf „Daten einfügen“ tippen"></textarea>
       <div class="hint" id="bkh">Kopiert alle Monate als Text, z. B. in eine Notiz. So kannst du sie auf einem neuen Handy wieder einfügen.</div>
-    </div>
+    </details>
   </div>
 </details>
 
-<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 5</span></div>
+<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 6</span></div>
 
 <script>
 {
