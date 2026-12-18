@@ -52,7 +52,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .bar i{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;margin-top:8px;color:#cfeee0}
 .legend b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-details.card{padding:0}
+.jbc{padding:0}
+.jbh{padding:18px 18px 14px;font-size:13px}
 summary{list-style:none;padding:18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px}
 summary::-webkit-details-marker{display:none}
 summary .arr{transition:transform .2s;color:#8b93a7}
@@ -129,8 +130,8 @@ summary:focus:not(:focus-visible){outline:none}
   <div class="legend"><span><b style="background:#3ddc97"></b>Netto</span><span><b style="background:#f2b866"></b>Steuern</span><span><b style="background:#ff8a8a"></b>Sozialvers.</span></div>
 </div>
 
-<details class="card" id="jb">
-  <summary><span class="label" style="font-size:13px">Jahresbilanz</span><svg class="arr" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="card jbc" id="jb">
+  <div class="label jbh">Jahresbilanz</div>
   <div class="yr">
     <div class="years" id="years"></div>
     <div class="tot">
@@ -148,9 +149,9 @@ summary:focus:not(:focus-visible){outline:none}
       <div class="hint" id="bkh">Kopiert alle Monate als Text, z. B. in eine Notiz. So kannst du sie auf einem neuen Handy wieder einfügen.</div>
     </details>
   </div>
-</details>
+</div>
 
-<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 6</span></div>
+<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 7</span></div>
 
 <script>
 {
