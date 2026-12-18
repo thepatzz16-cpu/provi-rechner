@@ -61,6 +61,10 @@ details[open] summary .arr{transform:rotate(180deg)}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .years button{background:#222837;color:#c9cede;border:0;border-radius:20px;padding:0 14px;min-height:36px;font-size:13px}
 .years button.on{background:#3ddc97;color:#0e1116;font-weight:700}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:#0e1116;border-radius:22px;padding:3px;margin-bottom:12px}
+.mode button{background:none;border:0;color:#8b93a7;border-radius:19px;min-height:38px;font-size:14px;font-weight:600}
+.mode button.on{background:#222837;color:#e8eaf0}
+.m .track i.br{background:#c9cede}
 .tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .tot div{background:#0e1116;border-radius:12px;padding:10px}
 .tot b{display:block;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -129,6 +133,7 @@ details[open] summary .arr{transform:rotate(180deg)}
       <div><span class="label">Brutto</span><b id="tb"></b></div>
       <div><span class="label">Netto</span><b id="tn" class="green"></b></div>
     </div>
+    <div class="mode" id="mode" role="group" aria-label="Anzeige"><button data-m="b">Brutto</button><button data-m="n">Netto</button></div>
     <div id="months"></div>
     <div class="hint">Tippe auf einen Monat, um ihn oben anzuzeigen oder nachträglich zu korrigieren.</div>
     <div class="bk">
@@ -140,7 +145,7 @@ details[open] summary .arr{transform:rotate(180deg)}
   </div>
 </details>
 
-<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 4</span></div>
+<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 5</span></div>
 
 <script>
 {
@@ -216,7 +221,10 @@ function render(){
  $('bn').style.width=c.n/c.b*100+'%';$('bs').style.width=s/c.b*100+'%';$('bsv').style.width=sv/c.b*100+'%';
  renderYear();
 }
+let mode=(()=>{try{return localStorage.getItem('provi-mode')||'b'}catch(e){return 'b'}})();
 function renderYear(){
+ for(const b of $('mode').children)b.classList.toggle('on',b.dataset.m===mode);
+ const val=c=>mode==='b'?c.b:c.n;
  const ys=new Set(Object.keys(data).map(k=>+k.slice(0,4)));ys.add(now.getFullYear());
  const list=[...ys].sort((a,b)=>b-a);
  $('years').innerHTML=list.map(y=>`<button data-y="${y}" class="${y===selYear?'on':''}">${y}</button>`).join('');
@@ -226,15 +234,16 @@ function renderYear(){
  const rows=[];let tu=0,tb=0,tn=0,max=0;
  for(let m=firstM;m<=lastM;m++){const k=selYear+'-'+pad(m),has=k in data,u=data[k]||0,c=calc(u,selYear);
   if(has||k===curKey){tu+=u;tb+=c.b;tn+=c.n;}
-  max=Math.max(max,c.n);rows.push({k,m,u,c,has});}
+  if(has||k===curKey)max=Math.max(max,val(c));rows.push({k,m,u,c,has});}
  $('tu').textContent=eur0(tu);$('tb').textContent=eur0(tb);$('tn').textContent=eur0(tn);
  $('months').innerHTML=rows.reverse().map(r=>{
-  const w=r.has||r.k===curKey?r.c.n/(max||1)*100:0;
+  const w=r.has||r.k===curKey?val(r.c)/(max||1)*100:0;
   const cls=(r.k===sel?'cur ':'')+(r.has||r.k===curKey?'':'empty');
-  return `<button class="m ${cls}" data-k="${r.k}"><span>${MN[r.m-1]}</span><span class="track"><i style="width:${w}%"></i></span><span class="v">${r.has||r.k===curKey?eur0(r.c.n):'–'}<small>${r.has||r.k===curKey?eur0(r.u)+' Umsatz':'nicht erfasst'}</small></span></button>`}).join('')||'<div class="hint">Noch keine Monate in diesem Jahr.</div>';
+  return `<button class="m ${cls}" data-k="${r.k}"><span>${MN[r.m-1]}</span><span class="track"><i class="${mode==='b'?'br':''}" style="width:${w}%"></i></span><span class="v">${r.has||r.k===curKey?eur0(val(r.c)):'–'}<small>${r.has||r.k===curKey?eur0(r.u)+' Umsatz':'nicht erfasst'}</small></span></button>`}).join('')||'<div class="hint">Noch keine Monate in diesem Jahr.</div>';
 }
 
 // --- Bedienung ---
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;try{localStorage.setItem('provi-mode',mode)}catch(_){}renderYear()}});
 $('r').addEventListener('input',e=>setVal(+e.target.value));
 $('m500').onclick=()=>setVal((data[sel]||0)-500);
 $('p500').onclick=()=>setVal((data[sel]||0)+500);
