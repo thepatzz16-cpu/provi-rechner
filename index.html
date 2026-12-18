@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Provi-Rechner</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Provi">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:#0e1116}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1116;color:#e8eaf0;padding:calc(22px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;overflow-x:clip}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:8px}
+.top h1{font-size:15px;font-weight:600;color:#8b93a7;letter-spacing:.04em;text-transform:uppercase}
+.month{font-size:13px;background:#1a1f29;padding:6px 12px;border-radius:20px;color:#c9cede;border:0;font:inherit;font-size:13px}
+.card{background:#171b24;border-radius:18px;padding:18px;margin-bottom:14px}
+.label{font-size:12px;color:#8b93a7;text-transform:uppercase;letter-spacing:.05em}
+.umsatz{font-size:38px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:#8b93a7}
+input[type=range]{width:100%;margin:18px 0 8px;accent-color:#3ddc97;height:28px}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:#5d6578}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+button{font:inherit;cursor:pointer}
+.btns button,.edit button{background:#222837;color:#e8eaf0;border:0;border-radius:12px;min-height:44px;font-size:14px;font-weight:600}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #3ddc97;outline-offset:2px}
+.edit{display:none;gap:8px;margin-top:12px}
+.edit.on{display:flex}
+.edit input{flex:1;background:#0e1116;color:#e8eaf0;border:1px solid #2c3343;border-radius:12px;padding:10px 12px;font-size:16px}
+.edit button{padding:0 16px}
+.edit .ok{background:#3ddc97;color:#0e1116}
+.row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;font-size:15px;border-bottom:1px solid #222837}
+.row:last-child{border-bottom:0}
+.row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.minus span:last-child{color:#ff8a8a}
+.green{color:#3ddc97}
+.sum{background:linear-gradient(135deg,#1d6b4f,#0f3d2e);border-radius:18px;padding:20px;margin-bottom:14px}
+.sum .label{color:#a8e8cc}
+.netto{font-size:44px;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:6px;background:#0b2a20;overflow:hidden;display:flex;margin-top:12px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;margin-top:8px;color:#cfeee0}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+details.card{padding:0}
+summary{list-style:none;padding:18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary .arr{transition:transform .2s;color:#8b93a7}
+details[open] summary .arr{transform:rotate(180deg)}
+.yr{padding:0 18px 18px}
+.years{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.years button{background:#222837;color:#c9cede;border:0;border-radius:20px;padding:0 14px;min-height:36px;font-size:13px}
+.years button.on{background:#3ddc97;color:#0e1116;font-weight:700}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tot div{background:#0e1116;border-radius:12px;padding:10px}
+.tot b{display:block;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tot .label{font-size:10px}
+.m{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #222837;font-size:14px;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;min-height:44px}
+.m:last-child{border-bottom:0}
+.m .track{height:8px;background:#0e1116;border-radius:4px;overflow:hidden}
+.m .track i{display:block;height:100%;background:#3ddc97;border-radius:4px}
+.m .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v small{display:block;color:#8b93a7;font-size:11px}
+.m.cur{color:#3ddc97}
+.m.empty{color:#5d6578}
+.hint{font-size:12px;color:#8b93a7;margin-top:10px}
+.bk{margin-top:16px;border-top:1px solid #222837;padding-top:14px}
+.bk .btns{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.bk textarea{width:100%;margin-top:10px;background:#0e1116;color:#e8eaf0;border:1px solid #2c3343;border-radius:12px;padding:10px;font-size:16px;min-height:80px;display:none}
+.bk textarea.on{display:block}
+.foot{font-size:11px;color:#5d6578;text-align:center;line-height:1.5}
+.status{font-size:11px;color:#5d6578;text-align:center;margin-bottom:6px;min-height:14px}
+@media(prefers-reduced-motion:reduce){summary .arr{transition:none}}
+</style></head><body>
+<div class="top"><h1>Provi-Rechner</h1><button class="month" id="mon" title="Zurück zum aktuellen Monat"></button></div>
+
+<div class="card">
+  <div class="label">Umsatz <span id="ulbl">diesen Monat</span></div>
+  <div class="umsatz" id="u">0,00 €</div>
+  <div class="sub">Provision 2 % = <b class="green" id="p">0,00 €</b></div>
+  <input type="range" id="r" min="0" max="500000" step="500" value="0" aria-label="Umsatz">
+  <div class="scale"><span>0 €</span><span>250k</span><span>500k</span></div>
+  <div class="btns"><button id="m500">−500</button><button id="p500">+500</button><button id="p5k">+5.000</button><button id="ed">✎ Eingabe</button></div>
+  <form class="edit" id="ef"><input id="ein" type="number" inputmode="numeric" min="0" max="500000" step="500" placeholder="z. B. 97500" aria-label="Umsatz eingeben"><button class="ok" type="submit">OK</button></form>
+</div>
+
+<div class="card">
+  <div class="label" style="margin-bottom:6px">Brutto</div>
+  <div class="row"><span>Fixum</span><span id="f"></span></div>
+  <div class="row"><span>Provision (2 %)</span><span id="p2"></span></div>
+  <div class="row"><span><b>Brutto gesamt</b></span><span><b id="b"></b></span></div>
+</div>
+
+<div class="card">
+  <div class="label" style="margin-bottom:6px">Abzüge (Stkl. 1, TK, keine Kirche)</div>
+  <div class="row minus"><span>Lohnsteuer</span><span id="lst"></span></div>
+  <div class="row minus"><span>Soli</span><span id="soli"></span></div>
+  <div class="row minus"><span>Rentenversicherung</span><span id="rv"></span></div>
+  <div class="row minus"><span>Krankenversicherung (TK)</span><span id="kv"></span></div>
+  <div class="row minus"><span>Pflegeversicherung</span><span id="pv"></span></div>
+  <div class="row minus"><span>Arbeitslosenversicherung</span><span id="av"></span></div>
+</div>
+
+<div class="sum">
+  <div class="label">Dein Netto <span id="nlbl">diesen Monat</span></div>
+  <div class="netto" id="n"></div>
+  <div class="sub" style="color:#cfeee0">von <span id="b2"></span> brutto · davon <span id="np"></span> durch Provi</div>
+  <div class="bar"><i id="bn" style="background:#3ddc97"></i><i id="bs" style="background:#f2b866"></i><i id="bsv" style="background:#ff8a8a"></i></div>
+  <div class="legend"><span><b style="background:#3ddc97"></b>Netto</span><span><b style="background:#f2b866"></b>Steuern</span><span><b style="background:#ff8a8a"></b>Sozialvers.</span></div>
+</div>
+
+<details class="card" id="jb">
+  <summary><span class="label" style="font-size:13px">Jahresbilanz</span><span class="arr">▾</span></summary>
+  <div class="yr">
+    <div class="years" id="years"></div>
+    <div class="tot">
+      <div><span class="label">Umsatz</span><b id="tu"></b></div>
+      <div><span class="label">Brutto</span><b id="tb"></b></div>
+      <div><span class="label">Netto</span><b id="tn" class="green"></b></div>
+    </div>
+    <div id="months"></div>
+    <div class="hint">Tippe auf einen Monat, um ihn oben anzuzeigen oder nachträglich zu korrigieren.</div>
+    <div class="bk">
+      <div class="label">Backup</div>
+      <div class="btns"><button id="bkc">Daten kopieren</button><button id="bki">Daten einfügen</button></div>
+      <textarea id="bkt" aria-label="Backup-Code einfügen" placeholder="Backup-Code hier einfügen und nochmal auf „Daten einfügen“ tippen"></textarea>
+      <div class="hint" id="bkh">Kopiert alle Monate als Text, z. B. in eine Notiz. So kannst du sie auf einem neuen Handy wieder einfügen.</div>
+    </div>
+  </div>
+</details>
+
+<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const eur0=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const MNL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const curKey=now.getFullYear()+'-'+pad(now.getMonth()+1);
+
+// --- Rechnung: Werte je Steuerjahr ---
+// 2025 und 2026 gegengeprüft mit einem Brutto-Netto-Rechner (Abweichung max. 1 Cent)
+const P={
+ 2025:{gfb:12096,z2:17443,a2:932.30,z3:68480,a3:176.64,c3:1015.13,c4:10911.92,c5:19246.67,soli:19950,bbgKV:5512.5,bbgRV:8050,zus:0.0245,avVsp:false,minVsp:true},
+ 2026:{gfb:12348,z2:17799,a2:914.51,z3:69878,a3:173.10,c3:1034.87,c4:11135.63,c5:19470.38,soli:20350,bbgKV:5812.5,bbgRV:8450,zus:0.0269,avVsp:false,minVsp:false}
+};
+const PY=y=>P[y]?y:(y<2025?2025:2026);
+function calc(umsatz,year){
+ const p=P[PY(year)], fix=2500, prov=umsatz*0.02, b=fix+prov;
+ const kvB=Math.min(b,p.bbgKV), rvB=Math.min(b,p.bbgRV);
+ const rv=rvB*0.093, av=rvB*0.013, kv=kvB*(0.073+p.zus/2), pv=kvB*0.024;
+ let vKV=12*kvB*(0.07+p.zus/2+0.024); if(p.minVsp)vKV=Math.max(vKV,Math.min(1900,12*b*0.12));
+ const vsp=Math.ceil(12*rv+vKV+(p.avVsp?12*av:0));
+ const zvE=Math.max(0,Math.floor(12*b-1230-36-vsp)); let t;
+ if(zvE<=p.gfb)t=0; else if(zvE<=p.z2){const q=(zvE-p.gfb)/1e4;t=(p.a2*q+1400)*q}
+ else if(zvE<=p.z3){const q=(zvE-p.z2)/1e4;t=(p.a3*q+2397)*q+p.c3}
+ else if(zvE<=277825)t=0.42*zvE-p.c4; else t=0.45*zvE-p.c5;
+ t=Math.floor(t); let soli=0; if(t>p.soli)soli=Math.min(t*0.055,(t-p.soli)*0.119);
+ const lst=t/12; soli/=12;
+ return {fix,prov,b,rv,av,kv,pv,lst,soli,n:b-rv-av-kv-pv-lst-soli};
+}
+
+
+// --- Daten ---
+let data={};          // { "2026-12": 97500, ... }
+let sel=curKey;       // angezeigter Monat
+let selYear=now.getFullYear();
+
+const LS='provi-rechner-v1';
+try{data=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){data={}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}};
+
+
+function setVal(v){
+ v=Math.max(0,Math.min(500000,Math.round(v/500)*500));
+ data[sel]=v; saveLocal(); render();
+}
+// --- Anzeige ---
+function render(){
+ const u=data[sel]||0, [y,m]=sel.split('-').map(Number), c=calc(u,y), base=calc(0,y), isCur=sel===curKey;
+ $('ty').textContent=PY(y);
+ $('r').value=u;
+ $('mon').textContent=MNL[m-1]+' '+y+(isCur?'':' ↺');
+ $('ulbl').textContent=isCur?'diesen Monat':'im '+MNL[m-1]+' '+y;
+ $('nlbl').textContent=isCur?'diesen Monat':'im '+MNL[m-1]+' '+y;
+ $('u').textContent=eur(u);$('p').textContent=eur(c.prov);$('f').textContent=eur(c.fix);$('p2').textContent=eur(c.prov);
+ $('b').textContent=eur(c.b);$('b2').textContent=eur(c.b);
+ for(const k of['lst','soli','rv','kv','pv','av'])$(k).textContent='− '+eur(c[k]);
+ $('n').textContent=eur(c.n);$('np').textContent='+'+eur(c.n-base.n);
+ const s=c.lst+c.soli,sv=c.rv+c.av+c.kv+c.pv;
+ $('bn').style.width=c.n/c.b*100+'%';$('bs').style.width=s/c.b*100+'%';$('bsv').style.width=sv/c.b*100+'%';
+ renderYear();
+}
+function renderYear(){
+ const ys=new Set(Object.keys(data).map(k=>+k.slice(0,4)));ys.add(now.getFullYear());
+ const list=[...ys].sort((a,b)=>b-a);
+ $('years').innerHTML=list.map(y=>`<button data-y="${y}" class="${y===selYear?'on':''}">${y}</button>`).join('');
+ const lastM=selYear<now.getFullYear()?12:selYear===now.getFullYear()?now.getMonth()+1:0;
+ const rows=[];let tu=0,tb=0,tn=0,max=0;
+ for(let m=1;m<=lastM;m++){const k=selYear+'-'+pad(m),has=k in data,u=data[k]||0,c=calc(u,selYear);
+  if(has||k===curKey){tu+=u;tb+=c.b;tn+=c.n;}
+  max=Math.max(max,c.n);rows.push({k,m,u,c,has});}
+ $('tu').textContent=eur0(tu);$('tb').textContent=eur0(tb);$('tn').textContent=eur0(tn);
+ $('months').innerHTML=rows.reverse().map(r=>{
+  const w=r.has||r.k===curKey?r.c.n/(max||1)*100:0;
+  const cls=(r.k===sel?'cur ':'')+(r.has||r.k===curKey?'':'empty');
+  return `<button class="m ${cls}" data-k="${r.k}"><span>${MN[r.m-1]}</span><span class="track"><i style="width:${w}%"></i></span><span class="v">${r.has||r.k===curKey?eur0(r.c.n):'–'}<small>${r.has||r.k===curKey?eur0(r.u)+' Umsatz':'nicht erfasst'}</small></span></button>`}).join('')||'<div class="hint">Noch keine Monate in diesem Jahr.</div>';
+}
+
+// --- Bedienung ---
+$('r').addEventListener('input',e=>setVal(+e.target.value));
+$('m500').onclick=()=>setVal((data[sel]||0)-500);
+$('p500').onclick=()=>setVal((data[sel]||0)+500);
+$('p5k').onclick=()=>setVal((data[sel]||0)+5000);
+$('ed').onclick=()=>{const f=$('ef');f.classList.toggle('on');if(f.classList.contains('on')){$('ein').value=data[sel]||'';$('ein').focus()}};
+$('ef').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(String($('ein').value).replace(/\./g,'').replace(',','.'));if(!isNaN(v))setVal(v);$('ef').classList.remove('on')});
+$('mon').onclick=()=>{sel=curKey;selYear=now.getFullYear();render();scrollTo({top:0,behavior:'smooth'})};
+$('years').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selYear=+b.dataset.y;renderYear()}});
+$('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;render();scrollTo({top:0,behavior:'smooth'})}});
+
+render();
+
+// --- Speicher dauerhaft machen + Backup ---
+try{navigator.storage?.persist?.()}catch(e){}
+$('bkc').onclick=async()=>{const t=JSON.stringify(data);
+ try{await navigator.clipboard.writeText(t);$('bkh').textContent='Kopiert ✓ – füge den Text z. B. in eine Notiz ein.'}
+ catch(e){$('bkt').classList.add('on');$('bkt').value=t;$('bkt').select();$('bkh').textContent='Text markiert – bitte manuell kopieren.'}};
+$('bki').onclick=()=>{const ta=$('bkt');
+ if(!ta.classList.contains('on')||!ta.value.trim()){ta.value='';ta.classList.add('on');ta.focus();return}
+ try{const o=JSON.parse(ta.value),n={};for(const k in o)if(/^\d{4}-\d{2}$/.test(k)&&typeof o[k]==='number')n[k]=o[k];
+  if(!Object.keys(n).length)throw 0;Object.assign(data,n);saveLocal();render();ta.classList.remove('on');ta.value='';
+  $('bkh').textContent=Object.keys(n).length+' Monate wiederhergestellt ✓'}
+ catch(e){$('bkh').textContent='Das sieht nicht nach einem Backup-Code aus.'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
