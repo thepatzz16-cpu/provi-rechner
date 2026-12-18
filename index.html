@@ -12,14 +12,19 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{background:#0e1116;touch-action:pan-y;-webkit-text-size-adjust:100%}
-*{touch-action:pan-y}
+html{background:#0e1116;touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{touch-action:manipulation}
 input[type=range]{touch-action:none}
-button{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1116;color:#e8eaf0;padding:calc(22px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;overflow-x:clip}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:8px}
 .top h1{font-size:15px;font-weight:600;color:#8b93a7;letter-spacing:.04em;text-transform:uppercase}
-.month{font-size:13px;background:#1a1f29;padding:6px 12px;border-radius:20px;color:#c9cede;border:0;font:inherit;font-size:13px}
+.mnav{display:flex;align-items:center;background:#1a1f29;border-radius:22px}
+.mnav button{background:none;border:0;color:#c9cede;min-height:40px}
+.mnav .arrow{width:40px;font-size:20px;line-height:1;color:#3ddc97}
+.mnav .arrow:disabled{color:#3a4152}
+.month{font-size:13px;padding:0 4px;white-space:nowrap}
 .card{background:#171b24;border-radius:18px;padding:18px;margin-bottom:14px}
 .label{font-size:12px;color:#8b93a7;text-transform:uppercase;letter-spacing:.05em}
 .umsatz{font-size:38px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
@@ -73,11 +78,12 @@ details[open] summary .arr{transform:rotate(180deg)}
 .bk .btns{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
 .bk textarea{width:100%;margin-top:10px;background:#0e1116;color:#e8eaf0;border:1px solid #2c3343;border-radius:12px;padding:10px;font-size:16px;min-height:80px;display:none}
 .bk textarea.on{display:block}
+.ver{display:block;margin-top:4px}
 .foot{font-size:11px;color:#5d6578;text-align:center;line-height:1.5}
 .status{font-size:11px;color:#5d6578;text-align:center;margin-bottom:6px;min-height:14px}
 @media(prefers-reduced-motion:reduce){summary .arr{transition:none}}
 </style></head><body>
-<div class="top"><h1>Provi-Rechner</h1><button class="month" id="mon" title="Zurück zum aktuellen Monat"></button></div>
+<div class="top"><h1>Provi-Rechner</h1><div class="mnav"><button class="arrow" id="prev" aria-label="Vorheriger Monat">‹</button><button class="month" id="mon" title="Zurück zum aktuellen Monat"></button><button class="arrow" id="next" aria-label="Nächster Monat">›</button></div></div>
 
 <div class="card">
   <div class="label">Umsatz <span id="ulbl">diesen Monat</span></div>
@@ -134,7 +140,7 @@ details[open] summary .arr{transform:rotate(180deg)}
   </div>
 </details>
 
-<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen</div>
+<div class="foot">Näherung nach Lohnsteuer-Tarif <span id="ty">2026</span> · kann um einige € von der echten Abrechnung abweichen<span class="ver">Version 4</span></div>
 
 <script>
 {
@@ -178,6 +184,15 @@ let selYear=now.getFullYear();
 const LS='provi-rechner-v1';
 try{data=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){data={}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// Einmalig: November 2026 = erster Arbeitsmonat, nur Fixum (0 € Umsatz)
+if(!lsGet('provi-seed-2026-11')){if(!('2026-11' in data))data['2026-11']=0;saveLocal();lsSet('provi-seed-2026-11','1')}
+const addM=(k,d)=>{let[y,m]=k.split('-').map(Number);m+=d;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+pad(m)};
+const maxKey=addM(curKey,12);
+// Zuletzt gewählten Monat behalten, wenn er in der Zukunft liegt (z. B. schon Januar)
+{const st=lsGet('provi-sel');if(st&&/^\d{4}-\d{2}$/.test(st)&&st>curKey&&st<=maxKey){sel=st;selYear=+st.slice(0,4)}}
+function goTo(k){sel=k;selYear=+k.slice(0,4);lsSet('provi-sel',k);render()}
 
 
 function setVal(v){
@@ -190,6 +205,7 @@ function render(){
  $('ty').textContent=PY(y);
  $('r').value=u;
  $('mon').textContent=MNL[m-1]+' '+y+(isCur?'':' ↺');
+ $('next').disabled=sel>=maxKey;
  $('ulbl').textContent=isCur?'diesen Monat':'im '+MNL[m-1]+' '+y;
  $('nlbl').textContent=isCur?'diesen Monat':'im '+MNL[m-1]+' '+y;
  $('u').textContent=eur(u);$('p').textContent=eur(c.prov);$('f').textContent=eur(c.fix);$('p2').textContent=eur(c.prov);
@@ -204,9 +220,11 @@ function renderYear(){
  const ys=new Set(Object.keys(data).map(k=>+k.slice(0,4)));ys.add(now.getFullYear());
  const list=[...ys].sort((a,b)=>b-a);
  $('years').innerHTML=list.map(y=>`<button data-y="${y}" class="${y===selYear?'on':''}">${y}</button>`).join('');
- const lastM=selYear<now.getFullYear()?12:selYear===now.getFullYear()?now.getMonth()+1:0;
+ const keys=Object.keys(data).concat([curKey]).sort(), first=keys[0], inY=keys.filter(k=>+k.slice(0,4)===selYear);
+ const lastM=inY.length?+inY[inY.length-1].slice(5):0;
+ const firstM=first.slice(0,4)==String(selYear)?+first.slice(5):1;
  const rows=[];let tu=0,tb=0,tn=0,max=0;
- for(let m=1;m<=lastM;m++){const k=selYear+'-'+pad(m),has=k in data,u=data[k]||0,c=calc(u,selYear);
+ for(let m=firstM;m<=lastM;m++){const k=selYear+'-'+pad(m),has=k in data,u=data[k]||0,c=calc(u,selYear);
   if(has||k===curKey){tu+=u;tb+=c.b;tn+=c.n;}
   max=Math.max(max,c.n);rows.push({k,m,u,c,has});}
  $('tu').textContent=eur0(tu);$('tb').textContent=eur0(tb);$('tn').textContent=eur0(tn);
@@ -223,9 +241,11 @@ $('p500').onclick=()=>setVal((data[sel]||0)+500);
 $('p5k').onclick=()=>setVal((data[sel]||0)+5000);
 $('ed').onclick=()=>{const f=$('ef');f.classList.toggle('on');if(f.classList.contains('on')){$('ein').value=data[sel]||'';$('ein').focus()}};
 $('ef').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(String($('ein').value).replace(/\./g,'').replace(',','.'));if(!isNaN(v))setVal(v);$('ef').classList.remove('on')});
-$('mon').onclick=()=>{sel=curKey;selYear=now.getFullYear();render();scrollTo({top:0,behavior:'smooth'})};
+$('mon').onclick=()=>{goTo(curKey);scrollTo({top:0,behavior:'smooth'})};
+$('prev').onclick=()=>goTo(addM(sel,-1));
+$('next').onclick=()=>{if(sel<maxKey)goTo(addM(sel,1))};
 $('years').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selYear=+b.dataset.y;renderYear()}});
-$('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;render();scrollTo({top:0,behavior:'smooth'})}});
+$('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){goTo(b.dataset.k);scrollTo({top:0,behavior:'smooth'})}});
 
 render();
 
@@ -245,6 +265,8 @@ for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventLi
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lastTap=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTap<350&&!e.target.closest('input,textarea')){e.preventDefault();const bt=e.target.closest('button,summary');if(bt)bt.click()}lastTap=t},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+// Neue Version gefunden -> einmal automatisch neu laden
+if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 }
 </script></body></html>
